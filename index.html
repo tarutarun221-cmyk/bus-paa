@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bus Pass Portal</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #2193b0, #6dd5ed);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background: #fff;
+    width: 360px;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    color: #2193b0;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 10px;
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #2193b0;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #197a92;
+}
+
+.result {
+    margin-top: 15px;
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 10px;
+    display: none;
+}
+
+.hidden {
+    display: none;
+}
+
+img {
+    max-width: 100%;
+    margin-top: 10px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🚌 Bus Pass Portal</h2>
+
+    <!-- Login Section -->
+    <div id="login-section">
+        <label>Mobile Number</label>
+        <input type="text" id="mobile" placeholder="Enter mobile number">
+        <button onclick="sendOTP()">Send OTP</button>
+    </div>
+
+    <div id="otp-section" class="hidden">
+        <label>Enter OTP</label>
+        <input type="text" id="otp" placeholder="Enter OTP">
+        <button onclick="verifyOTP()">Verify OTP</button>
+    </div>
+
+    <!-- Bus Pass Form -->
+    <div id="form-section" class="hidden">
+        <label>Full Name</label>
+        <input type="text" id="name" placeholder="Enter your name">
+
+        <label>Age</label>
+        <input type="number" id="age" placeholder="Enter age">
+
+        <label>Route (From - To)</label>
+        <input type="text" id="route" placeholder="Eg: City A - City B">
+
+        <label>Pass Type</label>
+        <select id="type">
+            <option value="">Select</option>
+            <option value="student">Student</option>
+            <option value="monthly">Monthly</option>
+            <option value="daily">Daily</option>
+        </select>
+
+        <label>Duration</label>
+        <select id="duration">
+            <option value="">Select</option>
+            <option value="1">1 Month</option>
+            <option value="3">3 Months</option>
+            <option value="6">6 Months</option>
+        </select>
+
+        <label>Upload ID Proof</label>
+        <input type="file" id="photo" accept="image/*">
+
+        <button onclick="applyPass()">Submit Application</button>
+    </div>
+
+    <!-- Confirmation / Payment -->
+    <div class="result" id="result"></div>
+</div>
+
+<script>
+let generatedOTP;
+
+// --- OTP Functions ---
+function sendOTP() {
+    const mobile = document.getElementById("mobile").value;
+    if (!mobile || mobile.length !== 10) {
+        alert("Enter a valid 10-digit mobile number.");
+        return;
+    }
+    generatedOTP = Math.floor(1000 + Math.random() * 9000);
+    alert(`OTP sent: ${generatedOTP}`); // Simulated SMS
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("otp-section").classList.remove("hidden");
+}
+
+function verifyOTP() {
+    const otp = document.getElementById("otp").value;
+    if (otp == generatedOTP) {
+        alert("OTP Verified ✅");
+        document.getElementById("otp-section").classList.add("hidden");
+        document.getElementById("form-section").classList.remove("hidden");
+    } else {
+        alert("Invalid OTP ❌");
+    }
+}
+
+// --- Bus Pass Form ---
+function applyPass() {
+    const name = document.getElementById("name").value;
+    const age = document.getElementById("age").value;
+    const route = document.getElementById("route").value;
+    const type = document.getElementById("type").value;
+    const duration = document.getElementById("duration").value;
+    const photo = document.getElementById("photo").files[0];
+    const result = document.getElementById("result");
+
+    if (!name || !age || !route || !type || !duration || !photo) {
+        alert("Please fill all fields and upload ID proof.");
+        return;
+    }
+
+    let amount = 0;
+    if (type === "student") amount = 200 * duration;
+    if (type === "monthly") amount = 500 * duration;
+    if (type === "daily") amount = 50 * 30 * duration;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        result.innerHTML = `
+            <strong>Application Successful ✅</strong><br><br>
+            Name: ${name}<br>
+            Age: ${age}<br>
+            Route: ${route}<br>
+            Pass Type: ${type}<br>
+            Duration: ${duration} Month(s)<br>
+            <strong>Total Amount: ₹${amount}</strong><br><br>
+            <strong>ID Proof:</strong><br>
+            <img src="${e.target.result}" alt="ID Proof"><br><br>
+            <button onclick="pay(${amount})">Pay Now</button>
+        `;
+        document.getElementById("form-section").classList.add("hidden");
+        result.style.display = "block";
+    };
+    reader.readAsDataURL(photo);
+}
+
+// --- Payment Simulation ---
+function pay(amount) {
+    const pin = prompt(`Enter 4-digit PIN to pay ₹${amount}`);
+    if (pin && pin.length === 4 && !isNaN(pin)) {
+        alert("Payment Successful ✅");
+        document.getElementById("result").innerHTML += "<br><strong>Bus Pass Activated!</strong>";
+    } else {
+        alert("Invalid PIN ❌");
+    }
+}
+</script>
+
+</body>
+</html>
